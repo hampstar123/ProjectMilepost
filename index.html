@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Milepost — progress toward your goals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     CONFIG IS IN THE <script> AT THE BOTTOM — set SCRIPT_URL there.
+     Theme: dramatic dark — gold, silver, black.
+     ============================================================ */
+
+  :root {
+    --bg: #09090B;
+    --surface: #141417;
+    --surface-2: #1B1B20;
+    --line: #26262C;
+    --line-strong: #36363E;
+
+    --ink: #F1F1F4;          /* platinum white text */
+    --ink-soft: #A7AAB3;     /* silver muted */
+    --ink-faint: #6B6E78;    /* faint */
+
+    --gold: #E8C977;         /* champagne gold */
+    --gold-bright: #F7E6AC;
+    --gold-deep: #B5912F;
+    --gold-soft: rgba(232,201,119,.12);
+    --gold-glow: rgba(216,176,80,.35);
+    --gold-grad: linear-gradient(135deg, #F8E9B0 0%, #E3C06A 46%, #BC9A45 100%);
+    --silver-grad: linear-gradient(135deg, #ECEEF2 0%, #C0C4CD 50%, #92969F 100%);
+
+    --warn: #E3A645;         /* deadline soon */
+    --warn-soft: rgba(227,166,69,.13);
+    --danger: #E2574E;       /* overdue */
+    --danger-soft: rgba(226,87,78,.13);
+
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 10px 30px rgba(0,0,0,.45);
+    --shadow-lift: inset 0 1px 0 rgba(255,255,255,.06), 0 20px 52px rgba(0,0,0,.62), 0 0 0 1px rgba(232,201,119,.12);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(1100px 480px at 50% -220px, rgba(216,176,80,.10), transparent 70%),
+      var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 15px; line-height: 1.5; min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, .display { font-family: 'Space Grotesk', sans-serif; letter-spacing: -.01em; }
+  button { font-family: inherit; cursor: pointer; }
+  .tnum { font-variant-numeric: tabular-nums; }
+  ::selection { background: rgba(232,201,119,.28); }
+  input[type=checkbox] { accent-color: var(--gold); }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 22px 80px; }
+
+  /* metallic text */
+  .metal-gold {
+    background: var(--gold-grad); -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+  }
+
+  /* ---- top bar ---- */
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 30px 0 24px; }
+  .brand { display: flex; align-items: baseline; gap: 13px; }
+  .brand .mark { font-family: 'Space Grotesk'; font-weight: 700; font-size: 23px; letter-spacing: -.02em; color: var(--ink); }
+  .brand .mark span { background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .brand .tag { color: var(--ink-faint); font-size: 12.5px; letter-spacing: .01em; }
+
+  .btn {
+    border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink);
+    padding: 9px 15px; border-radius: var(--radius-sm); font-weight: 500; font-size: 14px;
+    transition: .15s; white-space: nowrap; display: inline-flex; align-items: center; gap: 7px;
+  }
+  .btn:hover { border-color: var(--gold-deep); transform: translateY(-1px); }
+  .btn-primary {
+    background: var(--gold-grad); color: #1A1505; border: none; font-weight: 600;
+    box-shadow: 0 4px 18px var(--gold-glow);
+  }
+  .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+  .btn-ghost { border-color: transparent; background: transparent; color: var(--ink-soft); padding-left: 8px; padding-right: 8px; }
+  .btn-ghost:hover { background: rgba(255,255,255,.06); color: var(--ink); transform: none; }
+  .btn-danger { color: var(--danger); border-color: transparent; background: transparent; }
+  .btn-danger:hover { background: var(--danger-soft); transform: none; }
+  .btn-sm { padding: 6px 11px; font-size: 13px; }
+  a.btn { text-decoration: none; }
+
+  /* ---- demo banner ---- */
+  .banner {
+    background: rgba(232,201,119,.06); border: 1px solid rgba(232,201,119,.22);
+    color: var(--ink-soft); border-radius: var(--radius); padding: 12px 16px; font-size: 13.5px;
+    margin-bottom: 22px; display: flex; gap: 10px; align-items: flex-start;
+  }
+  .banner b { color: var(--gold); }
+  .banner code { background: rgba(255,255,255,.06); color: var(--gold-bright); padding: 1px 6px; border-radius: 5px; font-size: 12.5px; }
+
+  /* ---- cards / surfaces ---- */
+  .card, .goal, .items, .stat {
+    background: linear-gradient(180deg, #141418, #0E0E11);
+    border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+  }
+  .card { padding: 20px; }
+  .card .label, .s-label, .label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--ink-faint);
+    font-weight: 600; margin-bottom: 14px;
+  }
+
+  /* ---- summary strip ---- */
+  .summary { display: grid; grid-template-columns: 1.1fr 1.1fr 1.4fr; gap: 16px; margin-bottom: 26px; }
+
+  /* overall progress ring */
+  .ring-row { display: flex; align-items: center; gap: 18px; }
+  .ring { width: 78px; height: 78px; flex-shrink: 0; filter: drop-shadow(0 0 5px var(--gold-glow)); }
+  .ring-track { fill: none; stroke: rgba(255,255,255,.07); stroke-width: 9; }
+  .ring-fill { fill: none; stroke: var(--gold); stroke-width: 9; stroke-linecap: round;
+    transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dasharray .6s ease; }
+  .ring-pct { font-family: 'Space Grotesk'; font-weight: 700; font-size: 30px; line-height: 1;
+    background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .ring-sub { color: var(--ink-soft); font-size: 13px; margin-top: 4px; }
+
+  /* money */
+  .money-big { font-family: 'Space Grotesk'; font-weight: 700; font-size: 31px; line-height: 1;
+    background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .money-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-soft); margin-top: 13px; }
+  .money-row .v { color: var(--ink); font-weight: 600; }
+  .meter { height: 7px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; margin-top: 12px; }
+  .meter > span { display: block; height: 100%; background: var(--gold-grad); border-radius: 99px; transition: width .5s ease; }
+
+  /* deadlines */
+  .dl-list { display: flex; flex-direction: column; gap: 9px; }
+  .dl { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px;
+    padding: 8px 11px; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--line); }
+  .dl .dl-name { color: var(--ink); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dl .dl-when { font-weight: 600; white-space: nowrap; font-size: 12.5px; }
+  .dl.ok   .dl-when { color: var(--ink-soft); }
+  .dl.soon .dl-when { color: var(--warn); }
+  .dl.over .dl-when { color: var(--danger); }
+  .dl.over { background: var(--danger-soft); border-color: rgba(226,87,78,.3); }
+  .dl-empty { color: var(--ink-faint); font-size: 13.5px; }
+
+  /* ---- section heading ---- */
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; margin: 4px 0 14px; }
+  .sec-head h2 { font-size: 16px; font-weight: 600; margin: 0; color: var(--ink); }
+  .sec-head .count { color: var(--ink-faint); font-size: 13px; }
+
+  /* ---- goals grid ---- */
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .goal { padding: 20px; cursor: pointer; transition: .16s; display: flex; flex-direction: column; gap: 14px; }
+  .goal:hover { box-shadow: var(--shadow-lift); transform: translateY(-2px); border-color: var(--line-strong); }
+  .goal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .goal-name { font-size: 16.5px; font-weight: 600; color: var(--ink); }
+  .goal-desc { color: var(--ink-soft); font-size: 13px; margin-top: 2px; }
+  .pill { font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius: 99px; white-space: nowrap; }
+  .pill.ok   { background: var(--gold-soft); color: var(--gold); }
+  .pill.soon { background: var(--warn-soft); color: var(--warn); }
+  .pill.over { background: var(--danger-soft); color: var(--danger); }
+  .pill.none { background: rgba(255,255,255,.05); color: var(--ink-faint); }
+
+  .prog-line { display: flex; align-items: center; gap: 11px; }
+  .prog-bar { flex: 1; height: 8px; background: rgba(255,255,255,.08); border-radius: 99px; overflow: hidden; }
+  .prog-bar > span { display: block; height: 100%; background: var(--gold-grad); border-radius: 99px;
+    box-shadow: 0 0 10px var(--gold-glow); transition: width .5s ease; }
+  .prog-pct { font-family: 'Space Grotesk'; font-weight: 600; font-size: 14px; min-width: 38px; text-align: right; color: var(--gold); }
+
+  .goal-foot { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-soft);
+    border-top: 1px solid var(--line); padding-top: 12px; }
+  .goal-foot .v { color: var(--gold); font-weight: 600; }
+  .goal-top-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .card-link { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px;
+    color: var(--gold); background: var(--gold-soft); font-size: 14px; text-decoration: none; line-height: 0; transition: .15s; }
+  .card-link:hover { background: rgba(232,201,119,.22); transform: translateY(-1px); }
+
+  /* ---- empty state ---- */
+  .empty { text-align: center; padding: 60px 20px; color: var(--ink-soft);
+    border: 1px dashed var(--line-strong); border-radius: var(--radius); background: var(--surface); }
+  .empty h3 { margin: 0 0 6px; color: var(--ink); }
+
+  /* ---- detail view ---- */
+  .detail-head { margin: 6px 0 22px; }
+  .crumb { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-soft); font-size: 13.5px; margin-bottom: 16px; }
+  .detail-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .detail-title-row h1 { font-size: 27px; margin: 0 0 4px; color: var(--ink); }
+  .detail-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; }
+  .stat { padding: 16px 18px; }
+  .stat .s-label { margin-bottom: 0; }
+  .stat .s-val { font-family: 'Space Grotesk'; font-weight: 700; font-size: 23px; margin-top: 8px; color: var(--ink); }
+  .stat .s-sub { font-size: 12.5px; color: var(--ink-soft); margin-top: 3px; }
+
+  /* items */
+  .item { display: grid; grid-template-columns: 26px 1fr auto; gap: 14px; align-items: center;
+    padding: 14px 18px; border-top: 1px solid var(--line); }
+  .item:first-child { border-top: none; }
+  .item.is-done .it-name { color: var(--ink-faint); text-decoration: line-through; }
+  .check { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line-strong);
+    background: var(--surface-2); display: grid; place-items: center; transition: .15s; flex-shrink: 0; }
+  .check:hover { border-color: var(--gold); }
+  .check.on { background: var(--gold-grad); border-color: transparent; box-shadow: 0 0 10px var(--gold-glow); }
+  .check svg { opacity: 0; transition: .15s; }
+  .check.on svg { opacity: 1; }
+  .it-main { min-width: 0; }
+  .it-name { font-weight: 500; font-size: 14.5px; color: var(--ink); }
+  .it-meta { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 3px; font-size: 12.5px; color: var(--ink-soft); }
+  .tag { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft);
+    background: rgba(255,255,255,.06); padding: 2px 7px; border-radius: 5px; }
+  .it-dl.soon { color: var(--warn); font-weight: 600; }
+  .it-dl.over { color: var(--danger); font-weight: 600; }
+  .it-right { display: flex; align-items: center; gap: 8px; }
+  .cost { font-family: 'Space Grotesk'; font-weight: 600; font-size: 14.5px; min-width: 64px; text-align: right; color: var(--ink); }
+  .paid-toggle { font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 99px;
+    border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink-faint); }
+  .paid-toggle.on { background: var(--gold-soft); color: var(--gold); border-color: transparent; }
+  .icon-btn { border: none; background: transparent; color: var(--ink-faint); padding: 5px; border-radius: 6px; line-height: 0; }
+  .icon-btn:hover { background: rgba(255,255,255,.07); color: var(--ink); }
+  .icon-btn.del:hover { background: var(--danger-soft); color: var(--danger); }
+
+  /* ---- modal ---- */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.6); backdrop-filter: blur(3px);
+    display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+  .overlay.show { display: flex; }
+  .modal { background: linear-gradient(180deg, #17171B, #101013); border: 1px solid var(--line-strong);
+    border-radius: 18px; width: 100%; max-width: 440px; box-shadow: var(--shadow-lift); padding: 24px; }
+  .modal h3 { margin: 0 0 18px; font-size: 18px; color: var(--ink); }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); margin-bottom: 6px; }
+  .field input, .field select, .field textarea {
+    width: 100%; border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+    padding: 10px 12px; font-family: inherit; font-size: 14px; color: var(--ink); background: var(--surface-2); }
+  .field input::placeholder, .field textarea::placeholder { color: var(--ink-faint); }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--gold); outline-offset: -1px; border-color: transparent; }
+  .field select option { background: #17171B; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modal-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+  .modal-foot .right { display: flex; gap: 8px; }
+
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: #16161A; border: 1px solid var(--line-strong); color: var(--ink); padding: 10px 18px;
+    border-radius: 10px; font-size: 13.5px; box-shadow: 0 12px 32px rgba(0,0,0,.5);
+    opacity: 0; pointer-events: none; transition: .25s; z-index: 80; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.err { border-color: rgba(226,87,78,.5); color: #F1A39D; }
+
+  .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(127,127,127,.35);
+    border-top-color: currentColor; border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-full { text-align: center; padding: 70px 0; color: var(--ink-faint); }
+
+  @media (max-width: 760px) {
+    .summary { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: 1fr; }
+    .detail-stats { grid-template-columns: 1fr; }
+    .topbar { flex-direction: column; align-items: flex-start; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="mark">Mile<span>post</span></div>
+        <div class="tag">progress toward your goals</div>
+      </div>
+      <div id="topActions"></div>
+    </div>
+
+    <div id="app">
+      <div class="loading-full"><span class="spinner" style="border-color:rgba(255,255,255,.15);border-top-color:var(--gold)"></span><div style="margin-top:12px">Loading…</div></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+  <div class="toast" id="toast"></div>
+
+<script>
+/* ================================================================
+   CONFIGURATION
+   ----------------------------------------------------------------
+   Paste your deployed Apps Script /exec URL between the quotes below.
+   While it's left as-is, the app runs in DEMO MODE with sample data
+   (changes won't be saved). Setup steps are in README.md.
+   ================================================================ */
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbymIxgM_4scvIgygUqvUnzMtScFDjxRST-s2QxU4fdpo_2ph4DDwe6iOqkDg84BbajQVA/exec";
+
+/* ---------------------------------------------------------------- */
+const DEMO = !SCRIPT_URL || SCRIPT_URL.indexOf("PASTE_YOUR") === 0;
+
+let GOALS = [];
+let ITEMS = [];
+let view = { name: 'dashboard', goalId: null };
+
+/* ---- demo store (only used when SCRIPT_URL isn't set) ---------- */
+const demo = {
+  goals: [
+    { id: 'g1', name: 'PMP Certification', description: 'Project Management Professional', deadline: '2026-11-30', link: 'https://www.pmi.org/certifications/project-management-pmp' },
+    { id: 'g2', name: 'AWS Solutions Architect', description: 'Associate level', deadline: '2026-09-15', link: 'https://aws.amazon.com/certification/certified-solutions-architect-associate/' },
+    { id: 'g3', name: 'First Aid Instructor', description: 'Red Cross authorization', deadline: '2026-07-05', link: '' }
+  ],
+  items: [
+    { id: 'i1', goalId: 'g1', name: '35 contact hours course', type: 'course', cost: 399, done: true,  paid: true,  deadline: '2026-07-01', notes: '' },
+    { id: 'i2', goalId: 'g1', name: 'PMI membership', type: 'membership', cost: 159, done: false, paid: false, deadline: '2026-08-01', notes: 'Cheaper exam fee with membership' },
+    { id: 'i3', goalId: 'g1', name: 'Exam fee', type: 'exam', cost: 405, done: false, paid: false, deadline: '2026-11-15', notes: '' },
+    { id: 'i4', goalId: 'g2', name: 'Cloud Practitioner course', type: 'course', cost: 0, done: true, paid: true, deadline: '2026-06-20', notes: 'Free tier' },
+    { id: 'i5', goalId: 'g2', name: 'Practice exams bundle', type: 'course', cost: 29, done: false, paid: false, deadline: '2026-08-20', notes: '' },
+    { id: 'i6', goalId: 'g2', name: 'Exam fee', type: 'exam', cost: 150, done: false, paid: false, deadline: '2026-09-10', notes: '' },
+    { id: 'i7', goalId: 'g3', name: 'Instructor course', type: 'course', cost: 220, done: false, paid: true, deadline: '2026-06-25', notes: '' },
+    { id: 'i8', goalId: 'g3', name: 'Membership renewal', type: 'membership', cost: 60, done: false, paid: false, deadline: '2026-07-01', notes: '' }
+  ]
+};
+
+/* ---- API ------------------------------------------------------- */
+function uid() { return 'x' + Math.random().toString(36).slice(2, 9); }
+
+async function api(action, payload = {}) {
+  if (DEMO) return demoApi(action, payload);
+  let res;
+  if (action === 'getData') {
+    res = await fetch(SCRIPT_URL + '?action=getData');
+  } else {
+    res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action, ...payload }) });
+  }
+  const data = await res.json();
+  if (!data.ok) throw new Error(data.error || 'Request failed');
+  return data.data;
+}
+
+function demoApi(action, p) {
+  return new Promise(resolve => setTimeout(() => {
+    switch (action) {
+      case 'getData': return resolve({ goals: demo.goals, items: demo.items });
+      case 'addGoal': { const id = uid(); demo.goals.push({ id, name: p.name, description: p.description, deadline: p.deadline, link: p.link || '' }); return resolve({ id }); }
+      case 'updateGoal': { const g = demo.goals.find(x => x.id === p.id); if (g) Object.assign(g, { name: p.name, description: p.description, deadline: p.deadline, link: p.link || '' }); return resolve({ id: p.id }); }
+      case 'deleteGoal': { demo.goals = demo.goals.filter(x => x.id !== p.id); demo.items = demo.items.filter(x => x.goalId !== p.id); return resolve({ id: p.id }); }
+      case 'addItem': { const id = uid(); demo.items.push({ id, goalId: p.goalId, name: p.name, type: p.type, cost: Number(p.cost) || 0, done: !!p.done, paid: !!p.paid, deadline: p.deadline, notes: p.notes || '' }); return resolve({ id }); }
+      case 'updateItem': { const it = demo.items.find(x => x.id === p.id); if (it) Object.keys(p).forEach(k => { if (k !== 'action' && p[k] !== undefined) it[k] = (k === 'cost') ? Number(p[k]) : p[k]; }); return resolve({ id: p.id }); }
+      case 'deleteItem': { demo.items = demo.items.filter(x => x.id !== p.id); return resolve({ id: p.id }); }
+    }
+  }, 180));
+}
+
+/* ---- date helpers --------------------------------------------- */
+function parseDate(s) { if (!s) return null; const d = new Date(s + 'T00:00:00'); return isNaN(d) ? null : d; }
+function daysUntil(s) { const d = parseDate(s); if (!d) return null; const now = new Date(); now.setHours(0,0,0,0); return Math.round((d - now) / 86400000); }
+function relDeadline(s) {
+  const n = daysUntil(s);
+  if (n === null) return { txt: 'No date', cls: 'none' };
+  if (n < 0) return { txt: Math.abs(n) + 'd overdue', cls: 'over' };
+  if (n === 0) return { txt: 'Today', cls: 'soon' };
+  if (n === 1) return { txt: 'Tomorrow', cls: 'soon' };
+  if (n <= 21) return { txt: 'in ' + n + 'd', cls: 'soon' };
+  return { txt: fmtDate(s), cls: 'ok' };
+}
+function fmtDate(s) { const d = parseDate(s); if (!d) return '—'; return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); }
+function money(n) { return '$' + (Number(n) || 0).toLocaleString(undefined, { maximumFractionDigits: 0 }); }
+
+/* ---- derived metrics ------------------------------------------ */
+function itemsOf(goalId) { return ITEMS.filter(i => i.goalId === goalId); }
+function goalProgress(goalId) {
+  const its = itemsOf(goalId);
+  if (!its.length) return 0;
+  return Math.round(100 * its.filter(i => i.done).length / its.length);
+}
+function goalCost(goalId) {
+  const its = itemsOf(goalId);
+  return {
+    total: its.reduce((s, i) => s + (Number(i.cost) || 0), 0),
+    paid: its.filter(i => i.paid).reduce((s, i) => s + (Number(i.cost) || 0), 0)
+  };
+}
+
+/* ================================================================
+   RENDER
+   ================================================================ */
+const $app = document.getElementById('app');
+const $top = document.getElementById('topActions');
+
+function render() {
+  $top.innerHTML = view.name === 'dashboard'
+    ? `<button class="btn btn-primary" onclick="openGoalModal()">+ Add goal</button>` : '';
+  if (view.name === 'dashboard') renderDashboard();
+  else renderDetail(view.goalId);
+}
+
+function renderDashboard() {
+  if (!GOALS.length) {
+    $app.innerHTML = `<div class="empty">
+      <h3>No goals yet</h3>
+      <p>Add a certification or goal to start tracking courses, costs, and deadlines.</p>
+      <button class="btn btn-primary" style="margin-top:14px" onclick="openGoalModal()">+ Add your first goal</button>
+    </div>`;
+    return;
+  }
+
+  // overall
+  const totalItems = ITEMS.length;
+  const doneItems = ITEMS.filter(i => i.done).length;
+  const overall = totalItems ? Math.round(100 * doneItems / totalItems) : 0;
+  const totalCost = ITEMS.reduce((s, i) => s + (Number(i.cost) || 0), 0);
+  const paidCost = ITEMS.filter(i => i.paid).reduce((s, i) => s + (Number(i.cost) || 0), 0);
+  const remaining = totalCost - paidCost;
+  const paidPct = totalCost ? Math.round(100 * paidCost / totalCost) : 0;
+
+  const C = 2 * Math.PI * 33;
+  const ringFill = `${C * overall / 100} ${C}`;
+
+  // upcoming deadlines (incomplete items + goal deadlines), nearest 5
+  const dls = [];
+  ITEMS.forEach(i => { if (!i.done && i.deadline) dls.push({ name: i.name, deadline: i.deadline }); });
+  GOALS.forEach(g => { if (g.deadline) dls.push({ name: g.name + ' (goal)', deadline: g.deadline }); });
+  dls.sort((a, b) => (daysUntil(a.deadline) ?? 1e9) - (daysUntil(b.deadline) ?? 1e9));
+  const topDls = dls.slice(0, 5);
+
+  const banner = DEMO ? `<div class="banner">
+      <span>⚙️</span>
+      <div><b>Demo mode.</b> You're seeing sample data — changes won't be saved.
+      Open <code>index.html</code>, set <code>SCRIPT_URL</code> to your deployed Apps Script URL, and reload. See <code>README.md</code>.</div>
+    </div>` : '';
+
+  $app.innerHTML = banner + `
+    <div class="summary">
+      <div class="card">
+        <div class="label">Overall progress</div>
+        <div class="ring-row">
+          <svg class="ring" viewBox="0 0 76 76">
+            <circle class="ring-track" cx="38" cy="38" r="33"></circle>
+            <circle class="ring-fill" cx="38" cy="38" r="33" stroke-dasharray="${ringFill}"></circle>
+          </svg>
+          <div>
+            <div class="ring-pct tnum">${overall}%</div>
+            <div class="ring-sub">${doneItems} of ${totalItems} items done</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="label">Total cost</div>
+        <div class="money-big tnum">${money(totalCost)}</div>
+        <div class="meter"><span style="width:${paidPct}%"></span></div>
+        <div class="money-row"><span>Paid <span class="v tnum">${money(paidCost)}</span></span><span>Remaining <span class="v tnum">${money(remaining)}</span></span></div>
+      </div>
+
+      <div class="card">
+        <div class="label">Upcoming deadlines</div>
+        <div class="dl-list">
+          ${topDls.length ? topDls.map(d => {
+            const r = relDeadline(d.deadline);
+            return `<div class="dl ${r.cls}"><span class="dl-name">${esc(d.name)}</span><span class="dl-when">${r.txt}</span></div>`;
+          }).join('') : `<div class="dl-empty">Nothing scheduled yet.</div>`}
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-head">
+      <h2>Goals</h2>
+      <span class="count">${GOALS.length} ${GOALS.length === 1 ? 'goal' : 'goals'}</span>
+    </div>
+    <div class="grid">
+      ${GOALS.map(goalCard).join('')}
+    </div>`;
+}
+
+function goalCard(g) {
+  const pct = goalProgress(g.id);
+  const c = goalCost(g.id);
+  const its = itemsOf(g.id);
+  const doneN = its.filter(i => i.done).length;
+  const r = relDeadline(g.deadline);
+  const pillCls = g.deadline ? r.cls : 'none';
+  const pillTxt = g.deadline ? r.txt : 'No deadline';
+  return `<div class="goal" onclick="goto('${g.id}')">
+    <div class="goal-top">
+      <div>
+        <div class="goal-name">${esc(g.name)}</div>
+        ${g.description ? `<div class="goal-desc">${esc(g.description)}</div>` : ''}
+      </div>
+      <div class="goal-top-right">
+        ${g.link ? `<a class="card-link" href="${esc(g.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Open link">↗</a>` : ''}
+        <span class="pill ${pillCls}">${pillTxt}</span>
+      </div>
+    </div>
+    <div class="prog-line">
+      <div class="prog-bar"><span style="width:${pct}%"></span></div>
+      <span class="prog-pct tnum">${pct}%</span>
+    </div>
+    <div class="goal-foot">
+      <span>${doneN}/${its.length} done</span>
+      <span><span class="v tnum">${money(c.paid)}</span> / ${money(c.total)} paid</span>
+    </div>
+  </div>`;
+}
+
+function renderDetail(goalId) {
+  const g = GOALS.find(x => x.id === goalId);
+  if (!g) { goHome(); return; }
+  const its = itemsOf(goalId).slice().sort((a, b) => (daysUntil(a.deadline) ?? 1e9) - (daysUntil(b.deadline) ?? 1e9));
+  const pct = goalProgress(goalId);
+  const c = goalCost(goalId);
+  const doneN = its.filter(i => i.done).length;
+  const r = relDeadline(g.deadline);
+
+  $app.innerHTML = `
+    <div class="detail-head">
+      <div class="crumb"><button class="btn-ghost btn" onclick="goHome()">← All goals</button></div>
+      <div class="detail-title-row">
+        <div>
+          <h1>${esc(g.name)}</h1>
+          ${g.description ? `<div class="goal-desc">${esc(g.description)}</div>` : ''}
+        </div>
+        <div style="display:flex;gap:8px">
+          ${g.link ? `<a class="btn btn-sm" href="${esc(g.link)}" target="_blank" rel="noopener">↗ Open link</a>` : ''}
+          <button class="btn btn-sm" onclick="openGoalModal('${g.id}')">Edit goal</button>
+          <button class="btn btn-primary btn-sm" onclick="openItemModal()">+ Add item</button>
+        </div>
+      </div>
+      <div class="detail-stats">
+        <div class="stat"><div class="s-label">Progress</div><div class="s-val tnum">${pct}%</div><div class="s-sub">${doneN} of ${its.length} items complete</div></div>
+        <div class="stat"><div class="s-label">Cost</div><div class="s-val tnum">${money(c.total)}</div><div class="s-sub">${money(c.paid)} paid · ${money(c.total - c.paid)} remaining</div></div>
+        <div class="stat"><div class="s-label">Deadline</div><div class="s-val" style="font-size:19px">${g.deadline ? fmtDate(g.deadline) : '—'}</div><div class="s-sub" style="color:${r.cls==='over'?'var(--danger)':r.cls==='soon'?'var(--warn)':'var(--ink-soft)'}">${g.deadline ? r.txt : 'No deadline set'}</div></div>
+      </div>
+    </div>
+
+    <div class="sec-head"><h2>Items</h2><span class="count">${its.length}</span></div>
+    ${its.length ? `<div class="items">${its.map(itemRow).join('')}</div>`
+      : `<div class="empty"><h3>No items yet</h3><p>Add the courses, memberships, exams, or tasks you need for this goal.</p><button class="btn btn-primary" style="margin-top:14px" onclick="openItemModal()">+ Add item</button></div>`}
+  `;
+}
+
+function itemRow(it) {
+  const r = relDeadline(it.deadline);
+  const dlCls = it.done ? '' : r.cls;
+  return `<div class="item ${it.done ? 'is-done' : ''}">
+    <button class="check ${it.done ? 'on' : ''}" title="Mark done" onclick="toggleItem('${it.id}','done')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </button>
+    <div class="it-main">
+      <div class="it-name">${esc(it.name)}</div>
+      <div class="it-meta">
+        <span class="tag">${esc(it.type || 'task')}</span>
+        ${it.deadline ? `<span class="it-dl ${it.done ? '' : dlCls}">${it.done ? fmtDate(it.deadline) : r.txt}</span>` : ''}
+        ${it.notes ? `<span title="${esc(it.notes)}">📝</span>` : ''}
+      </div>
+    </div>
+    <div class="it-right">
+      <span class="cost tnum">${money(it.cost)}</span>
+      <button class="paid-toggle ${it.paid ? 'on' : ''}" onclick="toggleItem('${it.id}','paid')">${it.paid ? 'Paid' : 'Unpaid'}</button>
+      <button class="icon-btn" title="Edit" onclick="openItemModal('${it.id}')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+      <button class="icon-btn del" title="Delete" onclick="removeItem('${it.id}')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+    </div>
+  </div>`;
+}
+
+/* ================================================================
+   ACTIONS
+   ================================================================ */
+function goto(id) { view = { name: 'detail', goalId: id }; render(); window.scrollTo(0, 0); }
+function goHome() { view = { name: 'dashboard', goalId: null }; render(); window.scrollTo(0, 0); }
+
+async function toggleItem(id, field) {
+  const it = ITEMS.find(x => x.id === id);
+  if (!it) return;
+  const val = !it[field];
+  it[field] = val; render();
+  try { await api('updateItem', { id, [field]: val }); }
+  catch (e) { it[field] = !val; render(); toast(e.message, true); }
+}
+
+async function removeItem(id) {
+  const it = ITEMS.find(x => x.id === id);
+  if (!it || !confirm('Delete "' + it.name + '"?')) return;
+  ITEMS = ITEMS.filter(x => x.id !== id); render();
+  try { await api('deleteItem', { id }); toast('Item deleted'); }
+  catch (e) { await reload(); toast(e.message, true); }
+}
+
+/* ---- goal modal ---- */
+function openGoalModal(id) {
+  const g = id ? GOALS.find(x => x.id === id) : null;
+  const ov = document.getElementById('overlay');
+  ov.innerHTML = `<div class="modal">
+    <h3>${g ? 'Edit goal' : 'New goal'}</h3>
+    <div class="field"><label>Name</label><input id="gName" value="${g ? esc(g.name) : ''}" placeholder="e.g. PMP Certification"></div>
+    <div class="field"><label>Description (optional)</label><input id="gDesc" value="${g ? esc(g.description || '') : ''}" placeholder="What is this goal?"></div>
+    <div class="field"><label>Target deadline</label><input id="gDeadline" type="date" value="${g ? (g.deadline || '') : ''}"></div>
+    <div class="field"><label>Link (optional)</label><input id="gLink" type="url" value="${g ? esc(g.link || '') : ''}" placeholder="https://… cert page, catalog, registration"></div>
+    <div class="modal-foot">
+      <div>${g ? `<button class="btn btn-danger" onclick="deleteGoal('${g.id}')">Delete goal</button>` : ''}</div>
+      <div class="right">
+        <button class="btn" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" id="gSave" onclick="saveGoal('${g ? g.id : ''}')">${g ? 'Save' : 'Add goal'}</button>
+      </div>
+    </div>
+  </div>`;
+  ov.classList.add('show');
+  setTimeout(() => document.getElementById('gName').focus(), 30);
+}
+
+async function saveGoal(id) {
+  const name = val('gName').trim();
+  if (!name) { toast('Give the goal a name', true); return; }
+  const payload = { name, description: val('gDesc').trim(), deadline: val('gDeadline'), link: val('gLink').trim() };
+  busy('gSave');
+  try {
+    if (id) {
+      await api('updateGoal', { id, ...payload });
+      Object.assign(GOALS.find(x => x.id === id), payload);
+    } else {
+      const res = await api('addGoal', payload);
+      GOALS.push({ id: res.id, ...payload });
+    }
+    closeModal(); render(); toast(id ? 'Goal saved' : 'Goal added');
+  } catch (e) { toast(e.message, true); unbusy('gSave', id ? 'Save' : 'Add goal'); }
+}
+
+async function deleteGoal(id) {
+  const g = GOALS.find(x => x.id === id);
+  if (!confirm('Delete "' + g.name + '" and all its items?')) return;
+  try {
+    await api('deleteGoal', { id });
+    GOALS = GOALS.filter(x => x.id !== id);
+    ITEMS = ITEMS.filter(x => x.goalId !== id);
+    closeModal(); goHome(); toast('Goal deleted');
+  } catch (e) { toast(e.message, true); }
+}
+
+/* ---- item modal ---- */
+function openItemModal(id) {
+  const it = id ? ITEMS.find(x => x.id === id) : null;
+  const ov = document.getElementById('overlay');
+  const types = ['course', 'requirement', 'membership', 'exam', 'book', 'task', 'other'];
+  ov.innerHTML = `<div class="modal">
+    <h3>${it ? 'Edit item' : 'New item'}</h3>
+    <div class="field"><label>Name</label><input id="iName" value="${it ? esc(it.name) : ''}" placeholder="e.g. Exam fee"></div>
+    <div class="field-row">
+      <div class="field"><label>Type</label><select id="iType">${types.map(t => `<option ${it && it.type === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+      <div class="field"><label>Cost ($)</label><input id="iCost" type="number" min="0" step="1" value="${it ? it.cost : 0}"></div>
+    </div>
+    <div class="field"><label>Deadline</label><input id="iDeadline" type="date" value="${it ? (it.deadline || '') : ''}"></div>
+    <div class="field"><label>Notes (optional)</label><textarea id="iNotes" rows="2" placeholder="Anything to remember">${it ? esc(it.notes || '') : ''}</textarea></div>
+    <div class="field-row">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500;color:var(--ink)"><input type="checkbox" id="iDone" ${it && it.done ? 'checked' : ''} style="width:auto"> Completed</label>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500;color:var(--ink)"><input type="checkbox" id="iPaid" ${it && it.paid ? 'checked' : ''} style="width:auto"> Paid</label>
+    </div>
+    <div class="modal-foot">
+      <div>${it ? `<button class="btn btn-danger" onclick="removeItem('${it.id}');closeModal()">Delete</button>` : ''}</div>
+      <div class="right">
+        <button class="btn" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" id="iSave" onclick="saveItem('${it ? it.id : ''}')">${it ? 'Save' : 'Add item'}</button>
+      </div>
+    </div>
+  </div>`;
+  ov.classList.add('show');
+  setTimeout(() => document.getElementById('iName').focus(), 30);
+}
+
+async function saveItem(id) {
+  const name = val('iName').trim();
+  if (!name) { toast('Give the item a name', true); return; }
+  const payload = {
+    goalId: view.goalId,
+    name,
+    type: val('iType'),
+    cost: Number(val('iCost')) || 0,
+    deadline: val('iDeadline'),
+    notes: val('iNotes').trim(),
+    done: document.getElementById('iDone').checked,
+    paid: document.getElementById('iPaid').checked
+  };
+  busy('iSave');
+  try {
+    if (id) {
+      await api('updateItem', { id, ...payload });
+      Object.assign(ITEMS.find(x => x.id === id), payload);
+    } else {
+      const res = await api('addItem', payload);
+      ITEMS.push({ id: res.id, ...payload });
+    }
+    closeModal(); render(); toast(id ? 'Item saved' : 'Item added');
+  } catch (e) { toast(e.message, true); unbusy('iSave', id ? 'Save' : 'Add item'); }
+}
+
+/* ---- misc UI helpers ---- */
+function closeModal() { const ov = document.getElementById('overlay'); ov.classList.remove('show'); ov.innerHTML = ''; }
+document.getElementById('overlay').addEventListener('click', e => { if (e.target.id === 'overlay') closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+function val(id) { return document.getElementById(id).value; }
+function busy(id) { const b = document.getElementById(id); b.disabled = true; b.innerHTML = '<span class="spinner"></span>'; }
+function unbusy(id, t) { const b = document.getElementById(id); if (b) { b.disabled = false; b.textContent = t; } }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+let toastTimer;
+function toast(msg, isErr) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show' + (isErr ? ' err' : '');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = 'toast', 2600);
+}
+
+/* ---- boot ---- */
+async function reload() {
+  const data = await api('getData');
+  GOALS = data.goals || []; ITEMS = data.items || [];
+}
+async function boot() {
+  try { await reload(); render(); }
+  catch (e) {
+    $app.innerHTML = `<div class="empty"><h3>Couldn't reach the backend</h3>
+      <p>${esc(e.message)}</p>
+      <p style="font-size:13px">Check that <code>SCRIPT_URL</code> is correct and the Apps Script is deployed with access set to <b>Anyone</b>.</p></div>`;
+  }
+}
+boot();
+</script>
+</body>
+</html>
