@@ -213,6 +213,8 @@
     background: rgba(255,255,255,.06); padding: 2px 7px; border-radius: 5px; }
   .it-dl.soon { color: var(--warn); font-weight: 600; }
   .it-dl.over { color: var(--danger); font-weight: 600; }
+  .recur-chip { color: var(--gold); background: var(--gold-soft); padding: 1px 7px; border-radius: 5px; font-weight: 600; font-size: 11.5px; }
+  .cost .per { color: var(--ink-faint); font-weight: 500; font-size: 11px; }
   .it-right { display: flex; align-items: center; gap: 8px; }
   .cost { font-family: 'Space Grotesk'; font-weight: 600; font-size: 14.5px; min-width: 64px; text-align: right; color: var(--ink); }
   .paid-toggle { font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 99px;
@@ -288,7 +290,7 @@
    While it's left as-is, the app runs in DEMO MODE with sample data
    (changes won't be saved). Setup steps are in README.md.
    ================================================================ */
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbymIxgM_4scvIgygUqvUnzMtScFDjxRST-s2QxU4fdpo_2ph4DDwe6iOqkDg84BbajQVA/exec";
+const SCRIPT_URL = "PASTE_YOUR_APPS_SCRIPT_EXEC_URL_HERE";
 
 /* ---------------------------------------------------------------- */
 const DEMO = !SCRIPT_URL || SCRIPT_URL.indexOf("PASTE_YOUR") === 0;
@@ -305,14 +307,15 @@ const demo = {
     { id: 'g3', name: 'First Aid Instructor', description: 'Red Cross authorization', deadline: '2026-07-05', link: '' }
   ],
   items: [
-    { id: 'i1', goalId: 'g1', name: '35 contact hours course', type: 'course', cost: 399, done: true,  paid: true,  deadline: '2026-07-01', notes: '' },
-    { id: 'i2', goalId: 'g1', name: 'PMI membership', type: 'membership', cost: 159, done: false, paid: false, deadline: '2026-08-01', notes: 'Cheaper exam fee with membership' },
-    { id: 'i3', goalId: 'g1', name: 'Exam fee', type: 'exam', cost: 405, done: false, paid: false, deadline: '2026-11-15', notes: '' },
-    { id: 'i4', goalId: 'g2', name: 'Cloud Practitioner course', type: 'course', cost: 0, done: true, paid: true, deadline: '2026-06-20', notes: 'Free tier' },
-    { id: 'i5', goalId: 'g2', name: 'Practice exams bundle', type: 'course', cost: 29, done: false, paid: false, deadline: '2026-08-20', notes: '' },
-    { id: 'i6', goalId: 'g2', name: 'Exam fee', type: 'exam', cost: 150, done: false, paid: false, deadline: '2026-09-10', notes: '' },
-    { id: 'i7', goalId: 'g3', name: 'Instructor course', type: 'course', cost: 220, done: false, paid: true, deadline: '2026-06-25', notes: '' },
-    { id: 'i8', goalId: 'g3', name: 'Membership renewal', type: 'membership', cost: 60, done: false, paid: false, deadline: '2026-07-01', notes: '' }
+    { id: 'i1', goalId: 'g1', name: '35 contact hours course', type: 'course', cost: 399, done: true,  paid: true,  deadline: '2026-07-01', notes: '', recurrence: 'once', start: '', completedOn: '2026-05-20' },
+    { id: 'i2', goalId: 'g1', name: 'PMI membership', type: 'membership', cost: 159, done: false, paid: false, deadline: '2026-08-01', notes: 'Renews yearly', recurrence: 'yearly', start: '2026-01-15', completedOn: '' },
+    { id: 'i9', goalId: 'g1', name: 'Study app subscription', type: 'membership', cost: 30, done: false, paid: false, deadline: '', notes: 'Monthly plan', recurrence: 'monthly', start: '2026-02-15', completedOn: '' },
+    { id: 'i3', goalId: 'g1', name: 'Exam fee', type: 'exam', cost: 405, done: false, paid: false, deadline: '2026-11-15', notes: '', recurrence: 'once', start: '', completedOn: '' },
+    { id: 'i4', goalId: 'g2', name: 'Cloud Practitioner course', type: 'course', cost: 0, done: true, paid: true, deadline: '2026-06-20', notes: 'Free tier', recurrence: 'once', start: '', completedOn: '2026-05-01' },
+    { id: 'i5', goalId: 'g2', name: 'Practice exams bundle', type: 'course', cost: 29, done: false, paid: false, deadline: '2026-08-20', notes: '', recurrence: 'once', start: '', completedOn: '' },
+    { id: 'i6', goalId: 'g2', name: 'Exam fee', type: 'exam', cost: 150, done: false, paid: false, deadline: '2026-09-10', notes: '', recurrence: 'once', start: '', completedOn: '' },
+    { id: 'i7', goalId: 'g3', name: 'Instructor course', type: 'course', cost: 220, done: false, paid: true, deadline: '2026-06-25', notes: '', recurrence: 'once', start: '', completedOn: '' },
+    { id: 'i8', goalId: 'g3', name: 'Membership renewal', type: 'membership', cost: 60, done: false, paid: false, deadline: '2026-07-01', notes: '', recurrence: 'yearly', start: '2026-05-01', completedOn: '' }
   ]
 };
 
@@ -339,7 +342,7 @@ function demoApi(action, p) {
       case 'addGoal': { const id = uid(); demo.goals.push({ id, name: p.name, description: p.description, deadline: p.deadline, link: p.link || '' }); return resolve({ id }); }
       case 'updateGoal': { const g = demo.goals.find(x => x.id === p.id); if (g) Object.assign(g, { name: p.name, description: p.description, deadline: p.deadline, link: p.link || '' }); return resolve({ id: p.id }); }
       case 'deleteGoal': { demo.goals = demo.goals.filter(x => x.id !== p.id); demo.items = demo.items.filter(x => x.goalId !== p.id); return resolve({ id: p.id }); }
-      case 'addItem': { const id = uid(); demo.items.push({ id, goalId: p.goalId, name: p.name, type: p.type, cost: Number(p.cost) || 0, done: !!p.done, paid: !!p.paid, deadline: p.deadline, notes: p.notes || '' }); return resolve({ id }); }
+      case 'addItem': { const id = uid(); demo.items.push({ id, goalId: p.goalId, name: p.name, type: p.type, cost: Number(p.cost) || 0, done: !!p.done, paid: !!p.paid, deadline: p.deadline, notes: p.notes || '', recurrence: p.recurrence || 'once', start: p.start || '', completedOn: p.completedOn || '' }); return resolve({ id }); }
       case 'updateItem': { const it = demo.items.find(x => x.id === p.id); if (it) Object.keys(p).forEach(k => { if (k !== 'action' && p[k] !== undefined) it[k] = (k === 'cost') ? Number(p[k]) : p[k]; }); return resolve({ id: p.id }); }
       case 'deleteItem': { demo.items = demo.items.filter(x => x.id !== p.id); return resolve({ id: p.id }); }
     }
@@ -360,6 +363,34 @@ function relDeadline(s) {
 }
 function fmtDate(s) { const d = parseDate(s); if (!d) return '—'; return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); }
 function money(n) { return '$' + (Number(n) || 0).toLocaleString(undefined, { maximumFractionDigits: 0 }); }
+function todayStr() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function freqShort(r) { return r === 'weekly' ? 'wk' : r === 'monthly' ? 'mo' : r === 'yearly' ? 'yr' : ''; }
+function freqWord(r) { return r === 'weekly' ? 'week' : r === 'monthly' ? 'month' : r === 'yearly' ? 'year' : 'one-time'; }
+function recurCharges(it, end) {
+  const start = parseDate(it.start);
+  if (!start) return 1;
+  if (end < start) return 0;
+  if (it.recurrence === 'weekly') return Math.floor((end - start) / (7 * 86400000)) + 1;
+  if (it.recurrence === 'monthly') {
+    let m = (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth());
+    if (end.getDate() < start.getDate()) m--;
+    return m + 1;
+  }
+  let y = end.getFullYear() - start.getFullYear();
+  if (end.getMonth() < start.getMonth() || (end.getMonth() === start.getMonth() && end.getDate() < start.getDate())) y--;
+  return y + 1;
+}
+// Cost that actually counts toward totals: one-time items use their cost;
+// recurring items accrue from `start` up to today, or up to `completedOn`
+// once marked complete (so completing an item freezes its running total).
+function effectiveCost(it) {
+  const per = Number(it.cost) || 0;
+  if (!it.recurrence || it.recurrence === 'once') return per;
+  if (!per) return 0;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const end = (it.done && it.completedOn) ? (parseDate(it.completedOn) || today) : today;
+  return Math.max(0, recurCharges(it, end)) * per;
+}
 
 /* ---- derived metrics ------------------------------------------ */
 function itemsOf(goalId) { return ITEMS.filter(i => i.goalId === goalId); }
@@ -371,8 +402,8 @@ function goalProgress(goalId) {
 function goalCost(goalId) {
   const its = itemsOf(goalId);
   return {
-    total: its.reduce((s, i) => s + (Number(i.cost) || 0), 0),
-    paid: its.filter(i => i.paid).reduce((s, i) => s + (Number(i.cost) || 0), 0)
+    total: its.reduce((s, i) => s + effectiveCost(i), 0),
+    paid: its.filter(i => i.paid).reduce((s, i) => s + effectiveCost(i), 0)
   };
 }
 
@@ -403,8 +434,8 @@ function renderDashboard() {
   const totalItems = ITEMS.length;
   const doneItems = ITEMS.filter(i => i.done).length;
   const overall = totalItems ? Math.round(100 * doneItems / totalItems) : 0;
-  const totalCost = ITEMS.reduce((s, i) => s + (Number(i.cost) || 0), 0);
-  const paidCost = ITEMS.filter(i => i.paid).reduce((s, i) => s + (Number(i.cost) || 0), 0);
+  const totalCost = ITEMS.reduce((s, i) => s + effectiveCost(i), 0);
+  const paidCost = ITEMS.filter(i => i.paid).reduce((s, i) => s + effectiveCost(i), 0);
   const remaining = totalCost - paidCost;
   const paidPct = totalCost ? Math.round(100 * paidCost / totalCost) : 0;
 
@@ -545,11 +576,12 @@ function itemRow(it) {
       <div class="it-meta">
         <span class="tag">${esc(it.type || 'task')}</span>
         ${it.deadline ? `<span class="it-dl ${it.done ? '' : dlCls}">${it.done ? fmtDate(it.deadline) : r.txt}</span>` : ''}
+        ${(it.recurrence && it.recurrence !== 'once') ? `<span class="recur-chip" title="Accrued ${it.done ? 'at completion' : 'so far'}">↻ ${money(effectiveCost(it))}${it.done ? ' final' : ' so far'}</span>` : ''}
         ${it.notes ? `<span title="${esc(it.notes)}">📝</span>` : ''}
       </div>
     </div>
     <div class="it-right">
-      <span class="cost tnum">${money(it.cost)}</span>
+      <span class="cost tnum">${money(it.cost)}${(it.recurrence && it.recurrence !== 'once') ? `<span class="per">/${freqShort(it.recurrence)}</span>` : ''}</span>
       <button class="paid-toggle ${it.paid ? 'on' : ''}" onclick="toggleItem('${it.id}','paid')">${it.paid ? 'Paid' : 'Unpaid'}</button>
       <button class="icon-btn" title="Edit" onclick="openItemModal('${it.id}')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
       <button class="icon-btn del" title="Delete" onclick="removeItem('${it.id}')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
@@ -566,10 +598,14 @@ function goHome() { view = { name: 'dashboard', goalId: null }; render(); window
 async function toggleItem(id, field) {
   const it = ITEMS.find(x => x.id === id);
   if (!it) return;
-  const val = !it[field];
-  it[field] = val; render();
-  try { await api('updateItem', { id, [field]: val }); }
-  catch (e) { it[field] = !val; render(); toast(e.message, true); }
+  const newVal = !it[field];
+  const prevCompleted = it.completedOn || '';
+  it[field] = newVal;
+  const extra = {};
+  if (field === 'done') { it.completedOn = newVal ? todayStr() : ''; extra.completedOn = it.completedOn; }
+  render();
+  try { await api('updateItem', { id, [field]: newVal, ...extra }); }
+  catch (e) { it[field] = !newVal; if (field === 'done') it.completedOn = prevCompleted; render(); toast(e.message, true); }
 }
 
 async function removeItem(id) {
@@ -642,6 +678,10 @@ function openItemModal(id) {
       <div class="field"><label>Type</label><select id="iType">${types.map(t => `<option ${it && it.type === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
       <div class="field"><label>Cost ($)</label><input id="iCost" type="number" min="0" step="1" value="${it ? it.cost : 0}"></div>
     </div>
+    <div class="field-row">
+      <div class="field"><label>Frequency</label><select id="iRec" onchange="toggleRecStart()">${[['once','One-time'],['weekly','Per week'],['monthly','Per month'],['yearly','Per year']].map(o => `<option value="${o[0]}" ${it && (it.recurrence || 'once') === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></div>
+      <div class="field" id="iStartWrap"><label>Recurring since</label><input id="iStart" type="date" value="${it ? (it.start || '') : ''}"></div>
+    </div>
     <div class="field"><label>Deadline</label><input id="iDeadline" type="date" value="${it ? (it.deadline || '') : ''}"></div>
     <div class="field"><label>Notes (optional)</label><textarea id="iNotes" rows="2" placeholder="Anything to remember">${it ? esc(it.notes || '') : ''}</textarea></div>
     <div class="field-row">
@@ -657,12 +697,25 @@ function openItemModal(id) {
     </div>
   </div>`;
   ov.classList.add('show');
+  toggleRecStart();
   setTimeout(() => document.getElementById('iName').focus(), 30);
+}
+
+function toggleRecStart() {
+  const wrap = document.getElementById('iStartWrap');
+  if (!wrap) return;
+  wrap.style.visibility = (document.getElementById('iRec').value === 'once') ? 'hidden' : 'visible';
 }
 
 async function saveItem(id) {
   const name = val('iName').trim();
   if (!name) { toast('Give the item a name', true); return; }
+  const done = document.getElementById('iDone').checked;
+  const existing = id ? ITEMS.find(x => x.id === id) : null;
+  const recurrence = val('iRec');
+  let completedOn = existing ? (existing.completedOn || '') : '';
+  if (done && !completedOn) completedOn = todayStr();
+  if (!done) completedOn = '';
   const payload = {
     goalId: view.goalId,
     name,
@@ -670,8 +723,11 @@ async function saveItem(id) {
     cost: Number(val('iCost')) || 0,
     deadline: val('iDeadline'),
     notes: val('iNotes').trim(),
-    done: document.getElementById('iDone').checked,
-    paid: document.getElementById('iPaid').checked
+    done: done,
+    paid: document.getElementById('iPaid').checked,
+    recurrence: recurrence,
+    start: (recurrence === 'once') ? '' : val('iStart'),
+    completedOn: completedOn
   };
   busy('iSave');
   try {
